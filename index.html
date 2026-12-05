@@ -2257,7 +2257,7 @@ function readWaiting() {   // boxes shot while the device wasn't linked read by 
 
 /* Linking a device: the new one shows a 6-digit number, an already-set-up one types it, and the new one
    receives its own access code from the backend. Nobody types or sees a code; it never goes in a URL. */
-const DEFAULT_BACKEND = '';   // TEST backend only
+const DEFAULT_BACKEND = 'https://script.google.com/macros/s/AKfycbxN2JLGwqlhGDb-C38NM6axmMn7ardLKPs0HXieaJGUOK2Vp5-z9ucpZY57ZfzJMIMG/exec';   // TEST backend only
 let pairRun = 0;
 function deviceName() {
   const u = navigator.userAgent;
