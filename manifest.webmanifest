@@ -1,0 +1,15 @@
+{
+  "name": "TEST 700 Islands Intake",
+  "short_name": "Intake TEST",
+  "description": "Shoot boxes, let Claude read the labels and contents, send rows to the intake sheet.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#8A1C17",
+  "theme_color": "#8A1C17",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
