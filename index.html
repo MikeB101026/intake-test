@@ -48,10 +48,21 @@ button{cursor:pointer}
 .pace-1 span{white-space:nowrap}
 .pace-1 b{font:700 23px/1 var(--f-display);letter-spacing:.01em;color:var(--ink);margin-right:1px}
 .pace-2{display:block;margin-top:2px;font-size:12px;line-height:1.2;color:var(--muted)}
-.notice{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--info-bg);color:var(--info-ink);font-size:15px}
+.notice{padding:10px 12px;border-radius:8px;background:var(--info-bg);color:var(--info-ink);font-size:15px;overflow-wrap:anywhere}
 .notice.bad{background:var(--bad-bg);color:var(--bad-ink)}
-.notice.action-notice{position:fixed;z-index:7;left:16px;right:16px;bottom:calc(var(--bar-gap,0px) + 8px);max-width:728px;max-height:max(64px,calc(100dvh - var(--bar-gap,0px) - 160px));margin:0 auto;overflow:auto}
 .notice button{margin-left:8px;border:0;background:none;text-decoration:underline;color:inherit;padding:0}
+/* The flag (owner, Dec 8 2026): the messages ride in the sticky header, so they follow the worker down the list. At most
+   about a third of the screen (it scrolls inside); its head strip stays at its top. */
+.flag{flex:0 0 100%;min-width:0;max-height:35vh;max-height:35dvh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px}
+.flag-head{position:sticky;top:0;z-index:1;display:flex;gap:6px;background:var(--bg)}
+#flagToggle{flex:1;min-width:0;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:8px;background:var(--bad-ink);color:var(--bad-bg);padding:6px 12px;font:700 16px/1.1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;text-align:left}
+#flagToggle span{flex:none;font-size:14px}
+#flagClear{flex:none;min-height:44px;border:1px solid var(--bad-ink);border-radius:8px;background:var(--bad-bg);color:var(--bad-ink);padding:6px 10px;font-size:14px;font-weight:600}
+.flag-old{display:flex;flex-direction:column;gap:4px}
+.flag-row{display:flex;align-items:flex-start;gap:6px;padding:8px 0 8px 12px;border-radius:8px;background:var(--bad-bg);color:var(--bad-ink);font-size:14px}
+.flag-row span{flex:1;min-width:0;overflow-wrap:anywhere;align-self:center}
+.flag-row button{flex:none;min-width:44px;min-height:44px;margin:-8px 0;border:0;background:none;color:inherit;font-size:18px;font-weight:700}
+.flag.shut #notice.bad,.flag.shut #flagOld,.flag.shut #flagClear{display:none}   /* folded: the head strip only (an info message stays) */
 .link-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px;border-radius:8px;background:var(--bad-bg);color:var(--bad-ink);font-size:16px;font-weight:600}
 .link-bar[hidden]{display:none}
 .start{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -240,8 +251,9 @@ button{cursor:pointer}
 .pp-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:500}
 .pp-range[hidden]{display:none}
 .pp-range input{font:700 22px/1 var(--f-mono);width:3ch;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 2px;background:var(--bg);color:var(--ink);-moz-appearance:textfield;appearance:textfield}
-.pp .check{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.pp .check,.pp .pp-set{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500}
 .pp .row-actions .btn{flex:1}
+#ppGo{flex:2}   /* "Print 1 / 12 … 12 / 12 · 3 of each (36 labels)" fits a phone in two lines */
 .pace-in{max-height:85vh}
 .pw{display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.35;overflow:auto;min-height:0}
 .pw-n{font:700 22px/1 var(--f-display);letter-spacing:.03em;text-transform:uppercase}
@@ -297,8 +309,12 @@ button{cursor:pointer}
     <div class="today" id="todayChip">—</div>
     <button class="gear" id="gearBtn" type="button" aria-label="Settings">Settings</button>
     <button class="pace" id="paceBtn" type="button" aria-haspopup="dialog" aria-label="My work today"><span class="pace-1" id="paceL1"><span><b>—</b> ENTRIES</span></span><span class="pace-2" id="paceL2">today · this device</span></button>
+    <div class="flag" id="flag" hidden>
+      <div class="flag-head" id="flagHead" hidden><button type="button" id="flagToggle" aria-expanded="true" aria-controls="notice flagOld"></button><button type="button" id="flagClear">Clear all</button></div>
+      <div id="notice" class="notice" hidden></div>
+      <div id="flagOld" class="flag-old"></div>
+    </div>
   </header>
-  <div id="notice" class="notice" hidden></div>
   <div class="link-bar" id="linkBar" hidden><span id="linkBarMsg"></span><button class="btn primary" id="linkBarBtn" type="button">Link this device</button></div>
 
   <section class="start">
@@ -406,6 +422,7 @@ button{cursor:pointer}
     <div class="muted" id="ppName"></div>
     <div class="pp-count"><button type="button" class="btn pp-step" id="ppMinus" aria-label="One label fewer">−</button><input id="ppN" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="How many labels (tap to type)"><button type="button" class="btn pp-step" id="ppPlus" aria-label="One label more">+</button></div>
     <label class="check"><input type="checkbox" id="ppNumber"> Number them (1 / 3, 2 / 3, 3 / 3) instead of printing the same label</label>
+    <div class="pp-set" id="ppEachRow" hidden><span>Labels of each number</span><button type="button" class="btn small pp-step-s" id="ppEachMinus" aria-label="One label fewer of each number">−</button><b id="ppEach">1</b><button type="button" class="btn small pp-step-s" id="ppEachPlus" aria-label="One label more of each number">+</button></div>
     <div class="pp-range" id="ppRange" hidden>Print only <input id="ppFrom" type="number" inputmode="numeric" min="1" aria-label="First label"> to <input id="ppTo" type="number" inputmode="numeric" min="1" aria-label="Last label"> <span id="ppOf"></span></div>
     <div class="row-actions"><button type="button" class="btn primary" id="ppGo">Print 1 label</button><button type="button" class="btn" id="ppCancel">Cancel</button></div>
   </div>
@@ -2436,7 +2453,7 @@ async function loadWatchNow() {
   S.watch = parseWatch(j.names);
   ls.set(watchKey(), JSON.stringify(j.names || [])); keptFor = null;   // kept for when it can't load (keptWatch)
   S.watchFailed = false;
-  if ($('#notice').textContent.startsWith('Watch list not loaded.')) notice(null);
+  unnotice('Watch list not loaded.');
   render(); autoSend(); return true;
   } catch (e) { S.watch = null; S.watchFailed = true; watchWait(); render(); return false; }
 }
@@ -3302,11 +3319,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.holdFor)
 /* Every box's label says 1 / 1 (operator's rule: one box = one piece). A "2 OF 2" printed on the carrier's
    label does NOT carry over; numbered labels (1 / N … N / N) only come from "Number them" in the print pop-up. */
 function pieceOf() { return '1 / 1'; }
-const PRINT_MAX = 99;
+const PRINT_MAX = 99, PRINT_EACH = 5;           // (5: the most copies the backend takes in one job)
 /* n labels → backend jobs: the same label in batches of up to 5 copies, or one job per numbered label
-   (from / n … to / n; normally 1 / n … n / n, or just some of them, e.g. 13 / 28 … 28 / 28 or only 7 / 28). */
-function printJobs(b, n, numbered, from = 1, to = n) {
-  if (numbered && n > 1) return Array.from({ length: to - from + 1 }, (_, i) => ({ piece: `${from + i} / ${n}`, copies: 1 }));
+   (from / n … to / n; normally 1 / n … n / n, or just some of them, e.g. 13 / 28 … 28 / 28 or only 7 / 28).
+   each: labels of each number (owner, Dec 8 2026: a box that needs 2, 3… labels gets 1 / 12 ×3, 2 / 12 ×3 …) — the
+   copies of that number's job, so the helper prints them together and the set stays in order. */
+function printJobs(b, n, numbered, from = 1, to = n, each = 1) {
+  if (numbered && n > 1) return Array.from({ length: to - from + 1 }, (_, i) => ({ piece: `${from + i} / ${n}`, copies: each }));
   const piece = pieceOf(b), jobs = [];
   for (let left = n; left > 0; left -= 5) jobs.push({ piece, copies: Math.min(5, left) });
   return jobs;
@@ -3317,20 +3336,22 @@ const PRINT_LEFT = new Map();
 const pieceList = js => { const ns = js.map(x => parseInt(x.piece, 10)).sort((a, c) => a - c), out = [];
   for (const x of ns) { const last = out[out.length - 1]; if (last && x === last[1] + 1) last[1] = x; else out.push([x, x]); }
   return out.map(([a, c]) => a === c ? String(a) : `${a}–${c}`).join(', '); };
-async function printLabel(b, auto, n, numbered, from, to) {
+const labelsIn = js => js.reduce((s, x) => s + x.copies, 0);
+async function printLabel(b, auto, n, numbered, from, to, each) {
   const name = caps(b.row.customer);
   n = Math.min(PRINT_MAX, Math.max(1, parseInt(n, 10) || 1));
   from = Math.min(n, Math.max(1, parseInt(from, 10) || 1));
   to = Math.min(n, Math.max(from, parseInt(to, 10) || n));
+  each = numbered && n > 1 ? Math.min(PRINT_EACH, Math.max(1, parseInt(each, 10) || 1)) : 1;
   if (!name || S.printing.has(b.id)) return;
   S.printing.add(b.id); render();
-  const key = [name, n, !!(numbered && n > 1), from, to].join('|'), left = PRINT_LEFT.get(b.id);
-  const all = printJobs(b, n, numbered, from, to), again = !!left && left.key === key && Date.now() - left.at < 6 * 3600000;
+  const key = [name, n, !!(numbered && n > 1), from, to, each].join('|'), left = PRINT_LEFT.get(b.id);
+  const all = printJobs(b, n, numbered, from, to, each), again = !!left && left.key === key && Date.now() - left.at < 6 * 3600000;
   const jobs = again ? left.jobs : all, went = [];
   PRINT_LEFT.delete(b.id);
   try {
     let j = null, k = 0, next = 0, stop = null, dropped = false;
-    if (again) notice(`Sending the ${jobs.reduce((s, x) => s + x.copies, 0)} label${jobs.length === 1 && jobs[0].copies === 1 ? '' : 's'} that didn’t go before…`);
+    if (again) notice(`Sending the ${labelsIn(jobs)} label${jobs.length === 1 && jobs[0].copies === 1 ? '' : 's'} that didn’t go before…`);
     /* 4 at a time (one by one took ~1.5 s per label); the laptop helper puts them back in order and prints
        the whole set as one job. The first failure stops the others from taking more, and the print counts as done only
        when every request on its way has answered (until then the Print buttons stay off). */
@@ -3342,7 +3363,7 @@ async function printLabel(b, auto, n, numbered, from, to) {
           if (r.error || !r.ok) throw new Error(r.error || 'The backend didn’t take the label.');
           j = r; went.push(job);
           if (r.waiting > (r.max || 100)) dropped = true;        // backend v10: past 100 the oldest waiting labels are cut
-          if (jobs.length > 3 && !stop) notice(`Sending labels to the printer… ${++k} of ${jobs.length}`);
+          if (jobs.length > 3 && !stop) notice(`Sending labels to the printer… ${k += each > 1 ? job.copies : 1} of ${each > 1 ? labelsIn(jobs) : jobs.length}`);
         } catch (e) { stop = stop || e; }
       }
     };
@@ -3352,18 +3373,20 @@ async function printLabel(b, auto, n, numbered, from, to) {
       if (went.length || again) PRINT_LEFT.set(b.id, { key, jobs: miss, at: Date.now() });
       throw Object.assign(stop, { went, miss });
     }
-    const part = numbered && n > 1 && (from > 1 || to < n);
-    const what = again ? `The rest of the labels for ${name}` : part ? (from === to ? `Label ${from} / ${n} for ${name}` : `Labels ${from} – ${to} of ${n} for ${name}`)
+    const part = numbered && n > 1 && (from > 1 || to < n), of = each > 1 ? ` (${each} of each)` : '';
+    const what = again ? `The rest of the labels for ${name}${of}`
+      : each > 1 ? `${labelsIn(jobs)} labels for ${name} (${from === to ? `${from} / ${n}` : `${from} / ${n} … ${to} / ${n}, ${each} of each`})`
+      : part ? (from === to ? `Label ${from} / ${n} for ${name}` : `Labels ${from} – ${to} of ${n} for ${name}`)
       : n === 1 ? `Label for ${name}` : `${n} labels for ${name}`;
-    n = jobs.reduce((s, x) => s + x.copies, 0);
+    n = labelsIn(jobs);
     if (dropped) notice(`${what}: the backend’s label queue is full (over 100 waiting), so the OLDEST waiting labels were dropped. Start the label printer on the laptop, then print again any label that doesn’t come out.`, true);
     else if (!j.printerOnline) notice(`${what} ${n === 1 ? 'is' : 'are'} waiting — the label printer on the laptop isn’t running. ${n === 1 ? 'It prints' : 'They print'} as soon as it starts.`, true);
     else if (!auto) notice(`${what} sent to the printer.`);              // automatic prints stay quiet when all is well
   } catch (e) {
     const why = /Unknown request/.test(e.message) ? 'The backend needs the printing update (v5) first.' : e.message;
     if (e.went && e.went.length) {
-      const num = numbered && n > 1, cnt = js => js.reduce((s, x) => s + x.copies, 0);
-      notice(`Only some labels for ${name} went to the printer (${num ? pieceList(e.went) + ' of ' + n : cnt(e.went) + ' of ' + cnt(jobs)}). ${num ? 'Not sent: ' + pieceList(e.miss) : cnt(e.miss) + ' not sent'} — ${why} Tap the same Print again to send only ${cnt(e.miss) === 1 ? 'that one' : 'those'}.`, true);
+      const num = numbered && n > 1, cnt = labelsIn;
+      notice(`Only some labels for ${name} went to the printer (${num ? pieceList(e.went) + ' of ' + n + (each > 1 ? `, ${each} of each` : '') : cnt(e.went) + ' of ' + cnt(jobs)}). ${num ? 'Not sent: ' + pieceList(e.miss) : cnt(e.miss) + ' not sent'} — ${why} Tap the same Print again to send only ${cnt(e.miss) === 1 ? 'that one' : 'those'}.`, true);
     } else notice(/Unknown request/.test(e.message) ? why : `Label didn’t go to the printer: ${why}`, true);
   } finally { S.printing.delete(b.id); render(); }
 }
@@ -3717,30 +3740,35 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { sy
 function openPrintPrompt(b, numbered) {
   if (!caps(b.row.customer) || S.printing.has(b.id)) return;
   const n = numbered ? Math.min(PRINT_MAX, Math.max(2, +b.lastPrintTotal || 2)) : 1;
-  S.pp = { id: b.id, n, box: b, from: 1, to: n };
+  S.pp = { id: b.id, n, box: b, from: 1, to: n, each: Math.min(PRINT_EACH, Math.max(1, +b.lastPrintEach || 1)) };
   $('#ppName').textContent = numbered ? `${caps(b.row.customer)} · numbered 1 / N … N / N — how many?` : `${caps(b.row.customer)} · ${pieceOf(b)}`;
   $('#ppNumber').checked = !!numbered;
   ppShow(); $('#printPrompt').hidden = false;
   if (numbered) { $('#ppN').focus(); $('#ppN').select(); } else $('#ppPlus').focus();
 }
 /* How many (+ / − or type it, up to 99); "Number them" prints 1 / N … N / N, and "Print only _ to _" picks
-   some of them (a missing or spoiled label: e.g. only 7 / 28). */
+   some of them (a missing or spoiled label: e.g. only 7 / 28). "Labels of each number" (1–5, owner, Dec 8 2026: boxes
+   that need 2, 3… labels each) prints 1 / N ×K, 2 / N ×K …; the box keeps it for its next numbered print. */
 function ppShow(typing) {
   const p = S.pp, n = p.n, numbered = n > 1 && $('#ppNumber').checked;
   if (!typing) $('#ppN').value = String(n);
   $('#ppMinus').disabled = n <= 1; $('#ppPlus').disabled = n >= PRINT_MAX;
   $('#ppNumber').disabled = n <= 1;
-  $('#ppRange').hidden = !numbered;
+  $('#ppRange').hidden = $('#ppEachRow').hidden = !numbered;
+  $('#ppEach').textContent = String(p.each); $('#ppEachMinus').disabled = p.each <= 1; $('#ppEachPlus').disabled = p.each >= PRINT_EACH;
   $('#ppFrom').value = String(p.from); $('#ppTo').value = String(p.to); $('#ppFrom').max = $('#ppTo').max = String(n);
   $('#ppOf').textContent = `of ${n}`;
-  const k = p.to - p.from + 1;
+  const k = p.to - p.from + 1, e = p.each;
   $('#ppGo').textContent = !numbered ? `Print ${n} label${n === 1 ? '' : 's'}`
-    : k === n ? `Print 1 / ${n} … ${n} / ${n}` : k === 1 ? `Print ${p.from} / ${n}` : `Print ${p.from} / ${n} … ${p.to} / ${n}`;
+    : (k === n ? `Print 1 / ${n} … ${n} / ${n}` : k === 1 ? `Print ${p.from} / ${n}` : `Print ${p.from} / ${n} … ${p.to} / ${n}`)
+      + (e === 1 ? '' : k === 1 ? ` · ${e} labels` : ` · ${e} of each (${k * e} labels)`);
 }
 function ppCount(n, typing) { if (!S.pp) return; S.pp.n = Math.min(PRINT_MAX, Math.max(1, n)); S.pp.from = 1; S.pp.to = S.pp.n; ppShow(typing); }
 function ppClose() { $('#printPrompt').hidden = true; S.pp = null; }
 $('#ppMinus').addEventListener('click', () => { if (S.pp) ppCount(S.pp.n - 1); });
 $('#ppPlus').addEventListener('click', () => { if (S.pp) ppCount(S.pp.n + 1); });
+$('#ppEachMinus').addEventListener('click', () => { if (S.pp) { S.pp.each = Math.max(1, S.pp.each - 1); ppShow(); } });
+$('#ppEachPlus').addEventListener('click', () => { if (S.pp) { S.pp.each = Math.min(PRINT_EACH, S.pp.each + 1); ppShow(); } });
 $('#ppN').addEventListener('input', e => { const v = parseInt(e.target.value, 10); if (v >= 1) ppCount(v, v <= PRINT_MAX); });
 $('#ppN').addEventListener('change', () => { if (S.pp) ppShow(); });
 $('#ppN').addEventListener('focus', e => e.target.select());
@@ -3761,9 +3789,9 @@ $('#printPrompt').addEventListener('click', e => { if (e.target === e.currentTar
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.pp) ppClose(); });
 $('#ppGo').addEventListener('click', async () => {
   if (!S.pp) return;
-  const b = S.pp.box, n = S.pp.n, numbered = $('#ppNumber').checked, { from, to } = S.pp;
+  const b = S.pp.box, n = S.pp.n, numbered = $('#ppNumber').checked, { from, to, each } = S.pp;
   ppClose();
-  if (b) { if (numbered && n > 1) await patchBox(b.id, x => { x.lastPrintTotal = n; }); printLabel(b, false, n, numbered, from, to); }
+  if (b) { if (numbered && n > 1) await patchBox(b.id, x => { x.lastPrintTotal = n; x.lastPrintEach = each; }); printLabel(b, false, n, numbered, from, to, each); }
 });
 const unlinked = () => allBoxes().filter(b => b.sheetRow && !b.photosLinked && (b.photos.length || linkEdits(b)) && canWrite(b) && !LINK.q.includes(b.id) && S.linking !== b.id);
 /* Update sheet row (and Undo): by the box's code, never its row number. Its row is located first (exactly one filled
@@ -3864,13 +3892,48 @@ async function undoUpdate(id) {
 }
 
 /* ================= rendering ================= */
+/* The flag (owner, Dec 8 2026: "instead of messages in red at the top… a flag that follows the user… also make it
+   collapsible"): #notice and the red messages kept under it sit in the sticky header, so they stay on screen down the
+   list. A red one is kept (newest first; the same words again only move it up) until its Dismiss / ✕ or Clear all.
+   #notice shows the newest: an info or ✓ message while one is up (a new one replaces it, as before), else the newest
+   red one; the other red ones are the rows below it. Hide ▲ folds the red ones into the head strip (#notice stays
+   unhidden), and a new red one opens it again. notice(null) / Dismiss: what #notice shows goes (a red one leaves the
+   list), and the next red one shows. action (an answer to a tap): shown there too — the flag is on screen already. */
+const FLAG = { errs: [], info: null, shut: false };
 function notice(msg, bad, action) {
-  const n = $('#notice');
-  if (!msg) { n.hidden = true; return; }
-  n.className = 'notice' + (bad ? ' bad' : '') + (action ? ' action-notice' : ''); n.textContent = msg;
-  const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Dismiss'; x.onclick = () => notice(null); n.append(x);
-  n.hidden = false;
+  if (!msg) { if (FLAG.info) FLAG.info = null; else FLAG.errs.shift(); }
+  else if (!bad) FLAG.info = { msg, action };
+  else { FLAG.info = null; FLAG.errs = [{ msg, action }, ...FLAG.errs.filter(e => e.msg !== msg)].slice(0, 20); FLAG.shut = false; }
+  drawFlag();
+  if (msg) $('#flag').scrollTop = 0;                  // the newest is at its top
 }
+// A kept message goes by its first words, wherever it is in the list (e.g. "Watch list not loaded." once it loads).
+function unnotice(start) {
+  FLAG.errs = FLAG.errs.filter(e => !e.msg.startsWith(start));
+  if (FLAG.info && FLAG.info.msg.startsWith(start)) FLAG.info = null;
+  drawFlag();
+}
+function drawFlag() {
+  const n = $('#notice'), E = FLAG.errs, top = FLAG.info || E[0], old = FLAG.info ? E : E.slice(1), k = E.length, shut = FLAG.shut && k > 0;
+  if (top) {
+    n.className = 'notice' + (FLAG.info ? '' : ' bad') + (top.action ? ' action-notice' : ''); n.textContent = top.msg;
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Dismiss'; x.onclick = () => notice(null); n.append(x);
+  }
+  n.hidden = !top;
+  $('#flagOld').replaceChildren(...old.map(e => {
+    const r = document.createElement('div'), s = document.createElement('span'), x = document.createElement('button');
+    r.className = 'flag-row'; s.textContent = e.msg; x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove this message');
+    x.onclick = () => { FLAG.errs = FLAG.errs.filter(o => o !== e); drawFlag(); };
+    r.append(s, x); return r;
+  }));
+  $('#flagOld').hidden = !old.length;
+  const t = $('#flagToggle');
+  t.innerHTML = `<b>⚠ ${k} ERROR${k === 1 ? '' : 'S'}${shut ? ' — tap to see' : ''}</b><span>${shut ? 'Show ▼' : 'Hide ▲'}</span>`;
+  t.setAttribute('aria-expanded', String(!shut));
+  $('#flagHead').hidden = !k; $('#flag').classList.toggle('shut', shut); $('#flag').hidden = !top;
+}
+$('#flagToggle').onclick = () => { FLAG.shut = !FLAG.shut; drawFlag(); };
+$('#flagClear').onclick = () => { FLAG.errs = []; drawFlag(); };
 function revealControl(selector) {
   requestAnimationFrame(() => {
     const el = $(selector); if (!el) return;
@@ -4771,28 +4834,64 @@ function openSettings() {
   $('#settingsAdvanced').open = !S.cfg.token;
   if (!S.cfg.token) $('#settingsEveryday').before($('#settingsAdvanced'));
   else $('#linkOther').after($('#settingsAdvanced'));
-  $('#oldMsg').textContent = ''; delete $('#oldMsg').dataset.sure;
+  oldSay(''); oldDisarm();
   $('#settings').hidden = false; storageInfo();
 }
 async function storageInfo() {
-  try { const e = await navigator.storage.estimate(); $('#storeInfo').textContent = `Photos on this phone: ${S.photos.size} · ${Math.round((e.usage || 0) / 1048576)} MB used`; } catch (e) {}
+  try { const e = await navigator.storage.estimate(), old = await oldPhotos().catch(() => 0); $('#storeInfo').textContent = `Photos on this phone: ${S.photos.size}${old ? ` (and ${old} in the old version)` : ''} · ${Math.round((e.usage || 0) / 1048576)} MB used`; } catch (e) {}
   $('#storageWarn').hidden = S.storagePersisted !== false;
   $('#storageWarn').textContent = 'This browser refused storage protection. Add this app to your Home Screen, then keep original photos until the card says they are saved to Drive.';
 }
+/* The old version's copy keeps its own photos on this phone (its database APP_ID-v39; the TEST app's copy has its own):
+   counted only when the copy made it, as opening a missing one would make an empty one the copy then can't use. */
+async function oldPhotos() {
+  const name = APP_ID + '-v39';
+  if (!indexedDB.databases || !(await indexedDB.databases()).some(d => d.name === name)) return 0;
+  const d = await new Promise((res, rej) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.transaction.abort(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  try { return await new Promise((res, rej) => { const q = d.transaction('photos').objectStore('photos').count(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+  finally { d.close(); }
+}
 $('#gearBtn').addEventListener('click', openSettings);
 // Old version (owner, Dec 8 2026): v39's own copy in v39/ (tools/make_v39_copy.py), with its own box list on this phone.
-// Boxes not (all) in the sheet stay here and wait, so the first tap names them and a second one opens it.
-$('#oldBtn').addEventListener('click', () => {
-  const m = $('#oldMsg');
-  if (S.busy || S.saving > 0 || S.ending > 0) { m.textContent = 'Still sending or saving photos: open it when that is done.'; return; }
-  const hw = new Set(holdsWaiting().map(b => b.id));
-  const n = allBoxes().filter(b => hw.has(b.id) || needsCheck(b) || (!b.imported && !b.sheetRow && b.photos.length) || (b.sheetRow && canWrite(b) && isDirty(b))).length;
+// Boxes with something still to go stay here and wait, so the first tap names them and a second one opens it.
+function oldSay(text, warn) { const m = $('#oldMsg'); m.textContent = text; m.className = warn && text ? 'err' : 'muted'; }
+function oldDisarm() { delete $('#oldMsg').dataset.sure; $('#oldBtn').textContent = 'Open old version (v39)'; }
+// Never while something is on its way (it would be cut off). Photo saves and holds that only wait (no signal: up to an
+// hour) don't stop it: they are counted in the warning.
+const oldBusy = () => S.busy || S.saving > 0 || S.ending > 0 ? 'Still sending or saving photos: open it when that is done.'
+  : S.sending.size || S.linking || LINK.cur || HOLDQ.cur ? 'Still sending a hold or photos: open it when that is done.' : '';
+/* The copy's own worker answers its address (owner, Dec 8 2026): on a first open with weak or no signal this app's worker
+   answered it with the NEW app. So the first time (no worker of the copy yet) the copy's worker is put in and must run,
+   and the copy must come from the network, before the page goes there; later opens work offline from the copy's cache. */
+async function oldCopyReady() {
+  const sw = navigator.serviceWorker, scope = new URL('v39/', location.href).href, wait = ms => new Promise(r => setTimeout(r, ms));
+  if (!sw || !sw.controller) return true;                     // no worker on this page: the address goes to the network
+  try {
+    const had = await sw.getRegistration(scope);
+    if (had && had.scope === scope && had.active) return true;
+    const until = Date.now() + 10000, reg = await Promise.race([sw.register('v39/sw.js', { scope: 'v39/' }), wait(10000)]);
+    while (reg && !reg.active && Date.now() < until) await wait(200);
+    if (!reg || !reg.active) return false;
+    const r = await Promise.race([fetch('v39/', { cache: 'no-cache' }), wait(10000)]);
+    return !!(r && r.ok);
+  } catch (e) { return false; }
+}
+$('#oldBtn').addEventListener('click', async () => {
+  const btn = $('#oldBtn'), m = $('#oldMsg');
+  if (btn.disabled) return;
+  if (oldBusy()) return oldSay(oldBusy(), true);
+  const n = allBoxes().filter(b => (b.onHold && b.onHold.due) || needsCheck(b) || (!b.imported && !b.sheetRow && b.photos.length) || (b.sheetRow && canWrite(b) && isDirty(b))
+    || (b.sheetRow && !b.photosLinked && (b.photos.length || linkEdits(b)))).length;
   if (n && m.dataset.sure !== String(n)) {
-    m.dataset.sure = String(n);
-    m.textContent = `${n} box${n === 1 ? ' on this phone isn’t' : 'es on this phone aren’t'} in the sheet yet${hw.size ? ` (${hw.size} held: ${hw.size === 1 ? 'its red row isn’t' : 'their red rows aren’t'} in the sheet)` : ''}. ${n === 1 ? 'It stays' : 'They stay'} here, and the old version can’t see ${n === 1 ? 'it' : 'them'}. Tap again to open it anyway.`;
-    return;
+    m.dataset.sure = String(n); btn.textContent = 'Tap again to open old version';
+    return oldSay(`${n} box${n === 1 ? ' on this phone still has' : 'es on this phone still have'} something to send, update, check, hold or photos to save. ${n === 1 ? 'It stays' : 'They stay'} here, and the old version can’t see ${n === 1 ? 'it' : 'them'}. Tap again to open it anyway.`, true);
   }
-  location.assign('v39/');
+  btn.disabled = true; oldSay('Opening the old version…');
+  const ready = await oldCopyReady();
+  btn.disabled = false;
+  if (!ready) return oldSay('The old version needs signal the first time it opens. Try again with signal.', true);   // (a warning tapped through stays tapped)
+  if (oldBusy()) return oldSay(oldBusy(), true);            // (it started meanwhile)
+  location.replace('v39/');                                 // no step back into this page: Back doesn't bounce between versions
 });
 $('#setClose').addEventListener('click', () => { $('#settings').hidden = true; });
 $('#setSharp').addEventListener('change', e => { S.sharp = e.target.checked; ls.set('sharp2', S.sharp ? '1' : '0'); });
