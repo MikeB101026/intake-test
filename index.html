@@ -1603,7 +1603,7 @@ function reasons(b) {
 }
 function isDirty(b) {
   if (!b.sheetRow || !b.sentCells) return false;
-  return cells(b).slice(0, 7).some((v, i) => caps(v) !== caps(b.sentCells[i]));
+  return cells(b).slice(0, 7).some((v, i) => !sameCell(i, v, b.sentCells[i]));   // (bullets: a row sent with /// is the same items)
 }
 function viewStatus(b) {
   if (S.sending.has(b.id)) return 'sending';
@@ -1616,10 +1616,13 @@ function viewStatus(b) {
   return reasons(b).length && !b.ok ? 'check' : 'ready';
 }
 const STATUS_TEXT = { sending: 'Sending…', unread: 'Not read', queued: 'Waiting', reading: 'Reading…', error: 'Error', wrong: 'Not in sheet', check: 'Check', ready: 'Ready', sent: 'In sheet', dirty: 'Changed' };
+/* (bullets, 10 DEC 2026) a Contents text's items: split on " ///" or a new line, a leading • · * dropped */
+const itemsOf = v => String(v ?? '').split(/\s*\/\/\/\s*|\n+/).map(s => s.replace(/^\s*[•·*]\s*/, '').trim()).filter(Boolean);
+const bulleted = v => itemsOf(v).map(s => '• ' + s).join('\n');
+const sameCell = (i, a, c) => i === 6 ? itemsOf(a).map(caps).join('\n') === itemsOf(c).map(caps).join('\n') : caps(a) === caps(c);
 function cells(b, oneLine) {
   const r = b.row;
-  const contents = oneLine ? String(r.contents || '').replace(/\s*\n\s*/g, ' ').replace(/\s*\/\/\/\s*/g, ' /// ').trim()
-    : String(r.contents || '').replace(/\s*\/\/\/\s*\n?\s*/g, ' ///\n').replace(/\s*\/\/\/\s*$/, '');
+  const contents = oneLine ? itemsOf(r.contents).map(s => '• ' + s).join(' ') : bulleted(r.contents);   // (bullets: one item a line, • in front)
   return [r.customer, r.tracking, String(r.pieces || 1), String(r.weight ?? ''), r.shipper, r.invoice ? 'INVOICE INCLUDED' : 'NO INVOICE', contents, capsDate(b.day)];
 }
 async function loadWatch() {
@@ -1853,7 +1856,7 @@ async function printLabel(b, auto, n, numbered, from, to, each) {
 let syncBusy = false, picsOff = false;
 const goneRows = () => { try { return JSON.parse(ls.get('goneRows') || '[]'); } catch (e) { return []; } };
 function rowFromCells(c) {                // sheet cells → the box's row, in the app's own format
-  const lines = String(c[6] || '').split(/\s*\/\/\/\s*|\n+/).map(s => s.trim()).filter(Boolean);
+  const lines = itemsOf(c[6]);                     // (bullets: • lines and older /// rows alike)
   return { customer: String(c[0] || '').trim(), tracking: String(c[1] || '').trim(), pieces: parseInt(c[2], 10) || 1, weight: String(c[3] ?? '').trim(),
     shipper: String(c[4] || '').trim(), invoice: /INVOICE INCLUDED/i.test(c[5] || ''), contents: lines.join(' ///\n') };
 }
@@ -1871,7 +1874,7 @@ async function syncDay() {
       const mine = allBoxes().find(b => b.day === day && +b.sheetRow === +r.row);
       if (mine) {
         const norm = v => caps(v).replace(/\s+/g, ' ');
-        const changed = !mine.sentCells || sc.slice(0, 7).some((v, i) => norm(v) !== norm(mine.sentCells[i]));
+        const changed = !mine.sentCells || sc.slice(0, 7).some((v, i) => i === 6 ? !sameCell(6, v, mine.sentCells[6]) : norm(v) !== norm(mine.sentCells[i]));
         if (changed && !isDirty(mine) && !S.active.has(mine.id)) await patchBox(mine.id, x => { x.row = row; x.sentCells = sc; x.proof = proofFrom(row); });
         if (mine.imported && JSON.stringify(mine.pics || []) !== JSON.stringify(r.pics || [])) await patchBox(mine.id, x => { x.pics = r.pics || []; });
         continue;
@@ -2007,7 +2010,7 @@ async function updateRows() {
         const cur = sheetNow.get(b.day).find(r => +r.row === +b.sheetRow);
         if (cur) out = mine.map((v, i) => {
           const now = String(cur.cells[i] ?? '');
-          if (caps(v) === caps(b.sentCells[i] ?? '')) return now;
+          if (sameCell(i, v, b.sentCells[i] ?? '')) return now;
           if (String(v ?? '').trim() === '' && now.trim() !== '') return now;
           return v;
         });
@@ -2134,7 +2137,7 @@ function cardHtml(b) {
       <div class="f"><label for="pc-${b.id}">Pieces</label><div class="pcs"><button type="button" class="btn small" data-act="pcs" data-d="-1" aria-label="One piece fewer"${pcsOf(b) <= 1 ? ' disabled' : ''}>−</button><input id="pc-${b.id}" data-field="pieces" type="number" min="1" max="${PCS_MAX}" inputmode="numeric" value="${pcsOf(b)}" autocomplete="off"><button type="button" class="btn small" data-act="pcs" data-d="1" aria-label="One piece more"${pcsOf(b) >= PCS_MAX ? ' disabled' : ''}>+</button></div></div>
       <div class="f wide"><label for="sh-${b.id}">Shipper / origin</label><input id="sh-${b.id}" data-field="shipper" value="${esc(row.shipper)}" autocomplete="off"></div>
       <div class="f wide"><label for="no-${b.id}">Note for Claude</label><input id="no-${b.id}" data-field="note" value="${esc(b.note)}" placeholder="e.g. 10 of the green, 5 of the pink" autocomplete="off" style="text-transform:none"></div>
-      <div class="f wide"><label for="co-${b.id}">Contents</label><textarea id="co-${b.id}" data-field="contents" spellcheck="false" rows="${Math.min(14, String(row.contents || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 32)), 0))}">${esc(row.contents)}</textarea></div>
+      <div class="f wide"><label for="co-${b.id}">Contents</label><textarea id="co-${b.id}" data-field="contents" spellcheck="false" rows="${Math.min(14, String(row.contents || '').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 32)), 0))}">${esc(bulleted(row.contents))}</textarea></div>
     </div></div>`;
   const proof = (b.proof || []).filter(c => c.photos && c.photos.length);
   const allProof = b.proof || [];
@@ -2321,7 +2324,7 @@ document.addEventListener('change', e => {
   if (field === 'proofline') { redraw.add(card.dataset.id); editLine(card.dataset.id, +f.dataset.i, v, f.dataset.was); return; }   // (10 DEC 2026: Contents follows)
   if (field === 'tracking') v = normTrack(v);
   else if (field === 'weight') v = v.trim() === '' ? '' : roundWeight(v, /kg/i.test(v) ? 'kg' : 'lb');
-  else if (field === 'contents') v = v.split('\n').map(caps).filter(Boolean).map(l => l.replace(/\s*\/\/\/$/, '')).join(' ///\n');
+  else if (field === 'contents') v = itemsOf(v).map(caps).filter(Boolean).join(' ///\n');   // (bullets: • lines, /// or plain lines)
   else if (field === 'pieces') v = Math.min(PCS_MAX, Math.max(1, parseInt(v, 10) || 1));   // (Pieces typed)
   else v = caps(v);
   if (field === 'contents') redraw.add(card.dataset.id);   // (10 DEC 2026: Photo proof follows, drawn at once)
