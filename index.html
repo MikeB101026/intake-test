@@ -1618,7 +1618,7 @@ function viewStatus(b) {
 const STATUS_TEXT = { sending: 'Sending…', unread: 'Not read', queued: 'Waiting', reading: 'Reading…', error: 'Error', wrong: 'Not in sheet', check: 'Check', ready: 'Ready', sent: 'In sheet', dirty: 'Changed' };
 /* (bullets, 10 DEC 2026) a Contents text's items: split on " ///" or a new line, a leading • · * dropped */
 const itemsOf = v => String(v ?? '').split(/\s*\/\/\/\s*|\n+|\s+•\s+/).map(s => s.replace(/^\s*[•·*]\s*/, '').trim()).filter(Boolean);
-const bulleted = v => itemsOf(v).map(s => '• ' + s).join('\n');
+const bulleted = v => itemsOf(v).map(s => '• ' + s).join('\n\n');   // (owner, 10 DEC 2026: a blank line between items)
 const sameCell = (i, a, c) => i === 6 ? itemsOf(a).map(caps).join('\n') === itemsOf(c).map(caps).join('\n') : caps(a) === caps(c);
 function cells(b, oneLine) {
   const r = b.row;
@@ -2256,7 +2256,19 @@ function renderLink() {
   $('#linkBar').hidden = !off;
   if (off) $('#linkBarMsg').textContent = `${deviceName()} isn’t connected. Photos are safe and read once it’s linked.`;
 }
-function render() { $('#todayChip').textContent = capsDate(TODAY()); renderLink(); renderCurrent(); renderPending(); renderList(); renderBar(); }
+function render() { $('#todayChip').textContent = capsDate(TODAY()); renderLink(); renderCurrent(); renderPending(); renderList(); renderBar(); syncAndroidPending(); }
+/* Android only: ready boxes plus active sends keep its foreground service alive in the background. */
+let androidPendingLast = -1;
+function syncAndroidPending() {
+  try {
+    if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
+    const pending = sendable().filter(b => !S.sending.has(b.id)).length + S.sending.size;
+    if (pending === androidPendingLast) return;
+    androidPendingLast = pending;
+    const plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.SendKeeper;
+    if (plugin && plugin.set) Promise.resolve(plugin.set({ pending })).catch(() => {});
+  } catch (e) {} // Capacitor is absent or unavailable in a browser: no effect.
+}
 
 /* ================= events ================= */
 $('#pendSort').addEventListener('click', sortPending);
