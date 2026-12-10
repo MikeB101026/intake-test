@@ -1617,7 +1617,7 @@ function viewStatus(b) {
 }
 const STATUS_TEXT = { sending: 'Sending…', unread: 'Not read', queued: 'Waiting', reading: 'Reading…', error: 'Error', wrong: 'Not in sheet', check: 'Check', ready: 'Ready', sent: 'In sheet', dirty: 'Changed' };
 /* (bullets, 10 DEC 2026) a Contents text's items: split on " ///" or a new line, a leading • · * dropped */
-const itemsOf = v => String(v ?? '').split(/\s*\/\/\/\s*|\n+/).map(s => s.replace(/^\s*[•·*]\s*/, '').trim()).filter(Boolean);
+const itemsOf = v => String(v ?? '').split(/\s*\/\/\/\s*|\n+|\s+•\s+/).map(s => s.replace(/^\s*[•·*]\s*/, '').trim()).filter(Boolean);
 const bulleted = v => itemsOf(v).map(s => '• ' + s).join('\n');
 const sameCell = (i, a, c) => i === 6 ? itemsOf(a).map(caps).join('\n') === itemsOf(c).map(caps).join('\n') : caps(a) === caps(c);
 function cells(b, oneLine) {
@@ -2109,6 +2109,14 @@ function refocus(card, old) {
   m.focus({ preventScroll: true });
   try { m.setSelectionRange(old.selectionStart, old.selectionEnd); } catch (e) {}
 }
+/* 10 DEC 2026: the line a + / − / "Same as above" button sits on, found by the text its line showed (a tap right after a
+   Contents edit comes before the card is drawn again: its place may belong to another line by then); -1: gone */
+function lineAt(id, a) {
+  const x = S.boxes.get(id), i = +a.dataset.i, l = a.closest('.line'), el = l && l.querySelector('textarea.pl'), was = el && el.dataset.was;
+  if (!x || was == null) return i;
+  const shown = c => x.noTotals ? noTotal(c.line) : c.line, p = x.proof || [];
+  return p[i] && shown(p[i]) === was ? i : p.findIndex(c => shown(c) === was);
+}
 function cardHtml(b) {
   const vs = viewStatus(b), row = b.row, ex = S.expanded.has(b.id);
   const last4 = row.tracking ? '…' + String(row.tracking).replace(/\s/g, '').slice(-4) : '';
@@ -2294,8 +2302,8 @@ document.addEventListener('click', e => {
       break;
     case 'print': openPrintPrompt(b); break;
     case 'printn': openPrintPrompt(b, true); break;
-    case 'lineqty': lineStep(id, +a.dataset.i, +a.dataset.d); break;
-    case 'linesame': lineSame(id, +a.dataset.i); break;
+    case 'lineqty': lineStep(id, lineAt(id, a), +a.dataset.d); break;   // (10 DEC 2026: the line by its text)
+    case 'linesame': lineSame(id, lineAt(id, a)); break;
     case 'totals': toggleTotals(id); break;
     case 'pcs': pcStep(id, +a.dataset.d); break;
     case 'upd': updateRows(); break;
