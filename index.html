@@ -222,9 +222,12 @@ button{cursor:pointer}
   --f-display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
+/* Patch 0.1 is light like the mockup, also when the phone is in dark mode */
 @media (prefers-color-scheme: dark){:root{
-  --bg:#0F1619; --card:#172126; --ink:#E8EEF1; --muted:#9FB0B9; --line:#2A3940; --line2:#22303A;
-  --navy:#0A1F2C; --teal:#12858F; --kraft:#24363F; --kraft-ink:#DCE8EE}}
+  --bg:#F2F4F5; --card:#FFFFFF; --ink:#13242E; --muted:#51626C; --line:#D5DDE1; --line2:#E4E9EC;
+  --navy:#0E2A3B; --teal:#0B6E78; --kraft:#E3EAEE; --kraft-ink:#0E2A3B;
+  --flag-bg:#FBE6CF; --flag-ink:#87400A; --ok-bg:#D9EFE0; --ok-ink:#1D5B35;
+  --bad-bg:#F8DCDA; --bad-ink:#8A1C17; --info-bg:#DFE7F1; --info-ink:#21405E; color-scheme:light}}
 html,body{font:16px/1.4 var(--f-body)}
 .wrap{padding-bottom:150px}
 .top{background:var(--navy);color:#fff;margin:0 -16px;padding:10px 16px;border-bottom:0;gap:8px 10px}
