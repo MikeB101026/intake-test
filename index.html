@@ -278,6 +278,62 @@ body.inprog .thumbcam{flex:1.4 1 0;height:64px;flex-direction:row;gap:8px;font-s
 .cam-bottom .side{font:700 15px/1 var(--f-body);border-radius:12px;min-height:52px}
 .cam-bottom .side.done{background:var(--teal);color:#fff;border-color:var(--teal)}
 .shutter{border-color:#fff;background:#F2B705}
+
+/* ---- Patch 0.1 layout (Dec 11): the mockup's screens. Header with the work meter and Settings on one line,
+   the three camera buttons in one row, a day picker with ‹ ›, filters and search, and a box that opens as its own
+   screen (folded) or in a pane on the right (open). ---- */
+.top{display:flex;flex-wrap:wrap;align-items:center}
+.top .brand{order:1;flex:1 1 auto}
+.top .pace{order:2;flex:0 1 auto;max-width:62%;padding:6px 26px 6px 10px}
+.top .pace-2{display:none}
+.top .pace-1{gap:2px 8px}
+.top .pace-1 span:not(:first-child){display:none}
+.top .pace-1 span:first-child{font-size:11px}
+.top .pace-1 b{font-size:18px}
+.top .gear{order:3;width:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:0}
+.top .gear svg{width:22px;height:22px}
+.top .today{order:4;flex:0 0 100%;border:0;padding:0;background:none;color:#B9CBD4;font:500 13px/1.2 var(--f-body);letter-spacing:.02em;text-transform:none}
+.start{grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:12px}
+.start .wide{grid-column:auto}
+.start .shot{min-height:64px;padding:8px 6px}
+.start .shot .big{font-size:15px}
+.start .shot.lab .big{font-size:16px}
+.start .shot .small{display:none}
+.list-head{margin-top:16px;gap:8px;flex-wrap:nowrap;align-items:stretch}
+.list-head h2{display:none}
+.dayarrow{flex:0 0 48px;min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:600 22px/1 var(--f-body);color:var(--ink);padding:0}
+.dayarrow[disabled]{opacity:.35}
+.daymid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.daymid select{appearance:none;-webkit-appearance:none;border:0;background:none;font:700 17px/1.2 var(--f-body);color:var(--ink);text-align:center;text-align-last:center;padding:0 4px;max-width:100%;min-height:28px}
+.daymid .stats{width:auto;text-align:center;font-size:13px}
+.filt{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+.filt::-webkit-scrollbar{display:none}
+.filt button{flex:0 0 auto;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 14px;font:600 14px/1 var(--f-body);color:var(--ink)}
+.filt button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.srch{width:100%;margin-top:8px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px 0 38px;font:500 15px/1 var(--f-body);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2351626C' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px 50%}
+.nomatch{margin-top:12px;padding:16px;text-align:center;color:var(--muted);font-size:14px}
+.boxes{gap:8px}
+.card-top{min-height:60px}
+/* an open box: its own screen when folded */
+.card.ex{position:fixed;inset:0;z-index:20;border-radius:0;border:0;overflow:auto;background:var(--bg);box-shadow:none;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.card.ex .card-top{position:sticky;top:0;z-index:2;grid-template-columns:auto auto 1fr auto;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.card.ex .card-top::before{content:"‹";font:400 32px/1 var(--f-body);color:#fff;padding:0 4px 4px 0}
+.card.ex .card-top .who span{color:#B9CBD4}
+.card.ex .chips{padding-top:10px}
+.card.ex .detail{border-top:0;background:var(--card);margin:0 12px;border-radius:14px;border:1px solid var(--line)}
+body.hasopen{overflow:hidden}
+@media (min-width:600px){
+  .wrap{max-width:none;margin:0;padding-left:16px;padding-right:16px}
+  .wrap > :not(.top){max-width:344px}
+  .bar{right:auto;width:376px}
+  .bar-in{max-width:none}
+  .plan{max-width:none}
+  .card.ex{left:376px;top:var(--hdr,96px);border-left:1px solid var(--line);z-index:4}
+  .card.ex .card-top{padding-top:10px}
+  .card.ex .card-top::before{content:"×";font-size:26px}
+  body.hasopen{overflow:auto}
+  body:not(.hasopen)::after{content:"Pick a box to open it here, next to the list.";position:fixed;left:376px;right:0;top:var(--hdr,96px);bottom:0;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;color:var(--muted);font:500 15px/1.4 var(--f-body);border-left:1px solid var(--line);background:var(--bg)}
+}
 </style>
 </head>
 <body>
@@ -286,7 +342,7 @@ body.inprog .thumbcam{flex:1.4 1 0;height:64px;flex-direction:row;gap:8px;font-s
     <div id="testBar" style="order:-1;flex:0 0 100%;min-width:0;padding:3px 3px 3px 10px;border-radius:6px;background:#8A1C17;color:#fff;font:600 13px/1.3 var(--f-body);display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center"><span style="flex:1;min-width:0">TEST APP (Patch 0.1, built on v39) · boxes go to the TEST LOG, not the live log</span><button type="button" id="oldBack" hidden style="min-height:32px;border:1px solid rgba(255,255,255,.75);border-radius:5px;background:none;color:#fff;font:700 13px/1.2 var(--f-body);padding:4px 8px">← Back to the new version</button><span id="oldBackMsg" aria-live="polite" style="flex:0 0 calc(100% - 7px);margin-bottom:3px;padding:6px 8px;border-radius:5px;background:var(--bad-bg);color:var(--bad-ink)" hidden></span></div>
     <div class="brand">700 Islands <span id="brandTab">Intake</span></div>
     <div class="today" id="todayChip">—</div>
-    <button class="gear" id="gearBtn" type="button" aria-label="Settings">Settings</button>
+    <button class="gear" id="gearBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Settings</button>
     <button class="pace" id="paceBtn" type="button" aria-haspopup="dialog" aria-label="My work today"><span class="pace-1" id="paceL1"><span><b>—</b> ENTRIES</span></span><span class="pace-2" id="paceL2">today · this device</span></button>
   </header>
   <div id="notice" class="notice" hidden></div>
@@ -313,9 +369,13 @@ body.inprog .thumbcam{flex:1.4 1 0;height:64px;flex-direction:row;gap:8px;font-s
 
   <div class="list-head">
     <h2 id="listTitle">Today</h2>
-    <select id="daySel" aria-label="Day"></select>
-    <div class="stats" id="dayStats"></div>
+    <button type="button" class="dayarrow" id="dayPrev" aria-label="Earlier day">‹</button>
+    <div class="daymid"><select id="daySel" aria-label="Day"></select><div class="stats" id="dayStats"></div></div>
+    <button type="button" class="dayarrow" id="dayNext" aria-label="Later day">›</button>
   </div>
+  <div class="filt" id="filt" role="group" aria-label="Show boxes"></div>
+  <input type="search" class="srch" id="srch" placeholder="Customer, tracking or shipper" aria-label="Search boxes" autocomplete="off" spellcheck="false">
+  <div class="nomatch" id="noMatch" hidden>No boxes match.</div>
   <div class="boxes" id="boxes"></div>
   <div class="empty" id="emptyList">No boxes yet. Tap <b>PHONE CAMERA</b> and shoot the box's shipping label and what's inside it, one photo per tap (<b>+ NEXT PHOTO</b> for each one), then <b>Finish this box</b>. The yellow camera at the bottom right does the same.</div>
 </div>
@@ -2193,7 +2253,7 @@ function cardHtml(b) {
   const watch = watchHits(b), rs = b.imported && vs === 'sent' ? [] : reasons(b);
   const noteChip = b.note ? [`<span class="chip note">NOTE: ${esc(b.note.length > 90 ? b.note.slice(0, 88) + '…' : b.note)}</span>`] : [];
   const chips = [...watch.map(w => `<span class="chip bad">${esc(w)}</span>`), ...noteChip, ...b.flags.map(f => `<span class="chip flag">${esc(f)}</span>`), ...(ex ? b.badges.map(x => `<span class="chip">${esc(x)}</span>`) : [])].join('');
-  let h = `<article class="card" data-id="${esc(b.id)}"><button type="button" class="card-top" data-act="toggle" aria-expanded="${ex}">
+  let h = `<article class="card${ex ? ' ex' : ''}" data-id="${esc(b.id)}"><button type="button" class="card-top" data-act="toggle" aria-expanded="${ex}">
     <span class="no">#${b.seq}</span><span class="who"><b>${esc(row.customer || (vs === 'reading' ? 'Reading…' : 'Box ' + b.seq))}</b><span>${esc(sub)}</span></span>
     <span class="st ${vs}">${esc(st)}</span></button>`;
   if (chips) h += `<div class="chips">${chips}</div>`;
@@ -2248,11 +2308,27 @@ function renderList() {
   const opts = days.map(d => `<option value="${d}"${d === S.day ? ' selected' : ''}>${capsDate(d)}${d === TODAY() ? ' (today)' : ''}</option>`).join('');
   if (sel.dataset.sig !== opts) { sel.innerHTML = opts; sel.dataset.sig = opts; }
   $('#listTitle').textContent = S.day === TODAY() ? 'Today' : capsDate(S.day);
-  const list = allBoxes().filter(b => b.day === S.day).sort((a, b) => b.seq - a.seq);
+  let list = allBoxes().filter(b => b.day === S.day).sort((a, b) => b.seq - a.seq);
   const counts = {}; let lb = 0;
   for (const b of list) { const v = viewStatus(b); counts[v] = (counts[v] || 0) + 1; lb += parseFloat(b.row.weight) || 0; }
   $('#dayStats').textContent = list.length ? `${list.length} box${list.length === 1 ? '' : 'es'} · ${Math.round(lb)} lb` + ['ready', 'check', 'sent', 'dirty', 'error'].filter(k => counts[k]).map(k => ` · ${counts[k]} ${STATUS_TEXT[k].toLowerCase()}`).join('') : '';
   $('#emptyList').hidden = list.length > 0;
+  /* Patch 0.1: filter chips and search over the day's boxes (counts are the whole day's) */
+  const FG = { check: ['check', 'error', 'wrong', 'unread'], ready: ['ready'], sent: ['sent'], dirty: ['dirty'] };
+  const FN = { all: 'All', check: 'To check', ready: 'Ready', sent: 'In sheet', dirty: 'Changed' };
+  const fc = { all: list.length }; for (const k in FG) fc[k] = FG[k].reduce((n, v) => n + (counts[v] || 0), 0);
+  if (S.filt !== 'all' && !fc[S.filt]) S.filt = 'all';
+  const fh = Object.keys(FN).filter(k => k === 'all' || fc[k]).map(k => `<button type="button" data-f="${k}" class="${S.filt === k ? 'on' : ''}" aria-pressed="${S.filt === k}">${FN[k]} ${fc[k]}</button>`).join('');
+  const fe = $('#filt'); if (fe.dataset.sig !== fh) { fe.innerHTML = fh; fe.dataset.sig = fh; }
+  fe.hidden = !list.length; $('#srch').hidden = !list.length;
+  const q = (S.q || '').trim().toUpperCase().replace(/\s+/g, '');
+  const full = list;
+  list = list.filter(b => (S.filt === 'all' || FG[S.filt].includes(viewStatus(b))) && (!q || [b.row.customer, b.row.tracking, b.row.shipper, '#' + b.seq].some(v => String(v || '').toUpperCase().replace(/\s+/g, '').includes(q))));
+  $('#noMatch').hidden = !full.length || list.length > 0;
+  const opts2 = [...$('#daySel').options].map(o => o.value), di = opts2.indexOf(S.day);
+  $('#dayPrev').disabled = di < 0 || di >= opts2.length - 1; $('#dayNext').disabled = di <= 0;
+  const openB = [...S.expanded].map(id => S.boxes.get(id)).find(x => x && x.day === S.day && list.includes(x));
+  document.body.classList.toggle('hasopen', !!openB);
   const focus = document.activeElement, ids = new Set(list.map(b => b.id));
   for (const el of [...box.children]) if (!ids.has(el.dataset.id)) { el.remove(); sig.delete(el.dataset.id); }
   let prev = null;
@@ -2354,6 +2430,16 @@ $('#pendClearYes').addEventListener('click', async () => {
   render();
 });
 $('#daySel').addEventListener('change', e => { S.day = e.target.value; render(); syncDay(); });
+/* Patch 0.1: ‹ › day picker, filter chips, search, phone Back closes an open box, header height for the open pane */
+S.filt = 'all'; S.q = '';
+function stepDay(d) { const sel = $('#daySel'), o = [...sel.options].map(x => x.value), j = o.indexOf(S.day) + d; if (j < 0 || j >= o.length) return; sel.value = o[j]; sel.dispatchEvent(new Event('change')); }
+$('#dayPrev').addEventListener('click', () => stepDay(1));
+$('#dayNext').addEventListener('click', () => stepDay(-1));
+$('#filt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; S.filt = b.dataset.f; render(); });
+$('#srch').addEventListener('input', e => { S.q = e.target.value; render(); });
+window.addEventListener('popstate', () => { if (S.expanded.size) { S.expanded.clear(); render(); } });
+{ const top = document.querySelector('.top'), setH = () => document.documentElement.style.setProperty('--hdr', top.getBoundingClientRect().height + 'px');
+  setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe(top); else window.addEventListener('resize', setH); }
 $('#sendBtn').addEventListener('click', () => {
   const m = $('#sendBtn').dataset.mode;
   if (!m) return;
@@ -2372,7 +2458,7 @@ document.addEventListener('click', e => {
   const card = a.closest('[data-id]'); if (!card) return;
   const id = card.dataset.id, b = S.boxes.get(id); if (!b) return;
   switch (a.dataset.act) {
-    case 'toggle': S.expanded.has(id) ? S.expanded.delete(id) : (S.expanded.add(id), loadPics(b)); render(); break;
+    case 'toggle': if (S.expanded.has(id)) { S.expanded.delete(id); if (history.state && history.state.p01box) history.back(); } else { const had = S.expanded.size; S.expanded.clear(); S.expanded.add(id); loadPics(b); if (!had) history.pushState({ p01box: 1 }, ''); } render(); break;   // Patch 0.1: one open box; Back closes it
     case 'inv': patchBox(id, x => { x.row.invoice = !x.row.invoice; x.edited.invoice = true; }); break;
     case 'ok': patchBox(id, x => { x.ok = true; }); break;
     case 'reread': releaseCurrent(id); S.held.delete(id); queueRead(id, { effort: 'high', careful: true }); break;   // "Read again" always reads at high
