@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#8A1C17">
-<title>TEST · v39 · 700 Islands Intake</title>
+<title>TEST · Patch 0.1 · 700 Islands Intake</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 :root{
   --bg:#E2E5E1; --card:#FBFBF8; --ink:#15191B; --muted:#596266; --line:#C9CECB; --line2:#DEE2DF;
@@ -212,12 +212,78 @@ button{cursor:pointer}
 .f .pcs input{flex:1;min-width:0;height:44px;padding:0 2px;text-align:center;font:600 17px var(--f-mono);-moz-appearance:textfield;appearance:textfield}
 .pcs input::-webkit-inner-spin-button,.pcs input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #pcN{font:700 48px/1 var(--f-mono);width:3.4ch;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 0;-moz-appearance:textfield;appearance:textfield}
+
+/* ================= Patch 0.1 look (Dec 11): navy header, teal for send, yellow only for the camera,
+   bigger targets, and the camera / + NEXT PHOTO button bottom right for the right thumb.
+   Only looks and places change: every button keeps its id and does what it did in v39. ================= */
+:root{
+  --bg:#F2F4F5; --card:#FFFFFF; --ink:#13242E; --muted:#51626C; --line:#D5DDE1; --line2:#E4E9EC;
+  --navy:#0E2A3B; --teal:#0B6E78; --teal-ink:#FFFFFF; --kraft:#E3EAEE; --kraft-ink:#0E2A3B;
+  --f-display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0F1619; --card:#172126; --ink:#E8EEF1; --muted:#9FB0B9; --line:#2A3940; --line2:#22303A;
+  --navy:#0A1F2C; --teal:#12858F; --kraft:#24363F; --kraft-ink:#DCE8EE}}
+html,body{font:16px/1.4 var(--f-body)}
+.wrap{padding-bottom:150px}
+.top{background:var(--navy);color:#fff;margin:0 -16px;padding:10px 16px;border-bottom:0;gap:8px 10px}
+.brand{font:700 20px/1.1 var(--f-body);text-transform:none;letter-spacing:0;color:#fff}
+.brand span{color:#9FC3D1;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.1);border-radius:6px;padding:3px 7px;margin-left:4px;vertical-align:middle}
+.today{background:transparent;color:#D6E2E8;border:1px solid rgba(255,255,255,.22);border-radius:8px;font:600 13px/1 var(--f-body);letter-spacing:.04em}
+.gear{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;min-height:40px}
+.pace{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff}
+.pace::after{color:#9FC3D1}
+.pace-1{color:#B9CBD4;font:600 12px/1 var(--f-body);letter-spacing:.06em}
+.pace-1 b{color:#fff;font:700 21px/1 var(--f-body)}
+.pace-2{color:#9FB6C1}
+.start{gap:8px}
+.shot{border:1px solid var(--line);border-radius:14px;min-height:76px;background:var(--card);box-shadow:0 1px 2px rgba(14,42,59,.06)}
+.shot .big{font:800 18px/1.1 var(--f-body);letter-spacing:.02em}
+.shot .small{font-size:12px}
+.shot.lab{background:#F2B705;border-color:#F2B705;color:#1A1A1A;min-height:84px}
+.shot.lab .big{font-size:21px}
+.btn{border-radius:10px;min-height:44px;border-color:var(--line)}
+.btn.small{min-height:36px}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+.btn.tape{background:#F2B705;border-color:#F2B705;color:#1A1A1A}
+.pending{border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 1px 2px rgba(14,42,59,.06)}
+#curBar{border:2px solid var(--teal)}
+#curBar #curFinish,#curBar .nextphone{display:none}
+.prog{border-radius:10px}
+.list-head h2{font:700 18px/1 var(--f-body);text-transform:none;letter-spacing:0}
+.list-head select{border-radius:10px;min-height:40px;padding:6px 10px}
+.card{border-radius:14px;border-color:var(--line);box-shadow:0 1px 2px rgba(14,42,59,.05)}
+.no{font:700 17px/1 var(--f-body);border-radius:8px;padding:8px 8px}
+.st{font:700 12px/1 var(--f-body);letter-spacing:.04em;border-radius:999px;padding:6px 10px}
+.st.sent{background:var(--navy);color:#fff}
+.f label{font:700 11px/1 var(--f-body);letter-spacing:.07em}
+.f input,.f textarea{border-radius:8px}
+.bar{box-shadow:0 -2px 10px rgba(14,42,59,.08);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar-in{gap:8px;flex-wrap:nowrap}
+.bar-in .barmsg{display:none}
+.bar-in .barmsg:not(:empty){display:block;position:absolute;left:12px;right:12px;top:-28px;text-align:center;font-size:13px;background:var(--card);border-radius:8px;padding:4px 8px;box-shadow:0 1px 4px rgba(14,42,59,.15);color:var(--ink)}
+.bar{position:fixed}
+.bar .btn.primary{flex:1;min-width:0;min-height:56px;border-radius:14px;font-size:16px;font-weight:700;padding:8px 12px;line-height:1.2}
+#copyBtn{min-height:56px;border-radius:14px;flex-shrink:0;padding:0 12px;font-size:14px}
+.thumbcam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:0 0 68px;height:56px;border-radius:14px;background:#F2B705;color:#1A1A1A;cursor:pointer;font:700 11px/1 var(--f-body);text-align:center}
+.thumbcam svg{width:24px;height:24px}
+#barFinish{display:none}
+body.inprog #sendBtn,body.inprog #copyBtn{display:none}
+body.inprog #barFinish{display:block;flex:1;min-height:64px;border-radius:14px;font-size:16px;font-weight:700}
+body.inprog .thumbcam{flex:1.4 1 0;height:64px;flex-direction:row;gap:8px;font-size:17px}
+.pp-in{border-radius:18px 18px 0 0}
+.pp-in > b{font:700 20px/1.15 var(--f-body);text-transform:none}
+.sheet h1{font:700 24px/1.1 var(--f-body);text-transform:none}
+.cam-bottom .side{font:700 15px/1 var(--f-body);border-radius:12px;min-height:52px}
+.cam-bottom .side.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.shutter{border-color:#fff;background:#F2B705}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div id="testBar" style="order:-1;flex:0 0 100%;min-width:0;padding:3px 3px 3px 10px;border-radius:6px;background:#8A1C17;color:#fff;font:600 13px/1.3 var(--f-body);display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center"><span style="flex:1;min-width:0">TEST APP (v39) · boxes go to the TEST LOG, not the live log</span><button type="button" id="oldBack" hidden style="min-height:32px;border:1px solid rgba(255,255,255,.75);border-radius:5px;background:none;color:#fff;font:700 13px/1.2 var(--f-body);padding:4px 8px">← Back to the new version</button><span id="oldBackMsg" aria-live="polite" style="flex:0 0 calc(100% - 7px);margin-bottom:3px;padding:6px 8px;border-radius:5px;background:var(--bad-bg);color:var(--bad-ink)" hidden></span></div>
+    <div id="testBar" style="order:-1;flex:0 0 100%;min-width:0;padding:3px 3px 3px 10px;border-radius:6px;background:#8A1C17;color:#fff;font:600 13px/1.3 var(--f-body);display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center"><span style="flex:1;min-width:0">TEST APP (Patch 0.1, built on v39) · boxes go to the TEST LOG, not the live log</span><button type="button" id="oldBack" hidden style="min-height:32px;border:1px solid rgba(255,255,255,.75);border-radius:5px;background:none;color:#fff;font:700 13px/1.2 var(--f-body);padding:4px 8px">← Back to the new version</button><span id="oldBackMsg" aria-live="polite" style="flex:0 0 calc(100% - 7px);margin-bottom:3px;padding:6px 8px;border-radius:5px;background:var(--bad-bg);color:var(--bad-ink)" hidden></span></div>
     <div class="brand">700 Islands <span id="brandTab">Intake</span></div>
     <div class="today" id="todayChip">—</div>
     <button class="gear" id="gearBtn" type="button" aria-label="Settings">Settings</button>
@@ -251,7 +317,7 @@ button{cursor:pointer}
     <div class="stats" id="dayStats"></div>
   </div>
   <div class="boxes" id="boxes"></div>
-  <div class="empty" id="emptyList">No boxes yet. Tap <b>PHONE CAMERA</b> and shoot the box's shipping label and what's inside it, one photo per tap (<b>+ NEXT PHOTO</b> for each one), then <b>Finish this box</b>.</div>
+  <div class="empty" id="emptyList">No boxes yet. Tap <b>PHONE CAMERA</b> and shoot the box's shipping label and what's inside it, one photo per tap (<b>+ NEXT PHOTO</b> for each one), then <b>Finish this box</b>. The yellow camera at the bottom right does the same.</div>
 </div>
 
 <div class="bar">
@@ -259,6 +325,8 @@ button{cursor:pointer}
   <div class="bar-in">
     <button class="btn primary" id="sendBtn" type="button" disabled>Send to sheet</button>
     <button class="btn" id="copyBtn" type="button">Copy rows</button>
+    <button class="btn primary" id="barFinish" type="button">Finish this box</button>
+    <label class="thumbcam" id="thumbCam" for="nativeCam" aria-label="Phone camera: one photo per tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span id="thumbCamTxt">Photo</span></label>
     <span class="barmsg" id="barMsg"></span>
   </div>
   <textarea class="textcopy" id="copyFallback" hidden readonly></textarea>
@@ -1094,7 +1162,7 @@ $('#nativeCam').addEventListener('change', photoSaving(async e => {
       preSort(p);                                                    // label / inside, then read ahead
     }
     const b = S.boxes.get(boxId);
-    showProg(`Box #${b ? b.seq : ''}: ${b ? b.photos.length : ''} photo${b && b.photos.length === 1 ? '' : 's'} — tap + NEXT PHOTO, or “Finish this box” when it’s complete.`);
+    showProg(`Box #${b ? b.seq : ''}: ${b ? b.photos.length : ''} photo${b && b.photos.length === 1 ? '' : 's'} — tap + Next photo (bottom right), or “Finish this box” when it’s complete.`);
   } catch (err) {
     showProg('');
     notice(/hei[cf]/i.test(files.map(f => f.type + f.name).join(' ')) ? 'That photo is HEIC. In the Samsung camera settings turn off “High efficiency pictures”, then try again.' : 'That photo couldn’t be saved. Take it again.', true);
@@ -2240,6 +2308,10 @@ function renderPlan() {
 function renderCurrent() {
   const b = S.current && S.boxes.get(S.current);
   $('#curBar').hidden = !b || !b.photos.length || !!b.sheetRow;   // a box already in the sheet is no longer in progress
+  const ip = !$('#curBar').hidden;                   // Patch 0.1: bottom bar turns into Finish this box + "+ Next photo" (bottom right)
+  document.body.classList.toggle('inprog', ip);
+  $('#thumbCamTxt').textContent = ip ? '+ Next photo' : 'Photo';
+  $('#thumbCam').setAttribute('aria-label', ip ? 'Next photo of this box' : 'Phone camera: one photo per tap');
   if (!b || b.sheetRow) return;
   const ta = $('#curNote');                          // the note box follows the box in progress, never overwritten while typing
   if (ta.dataset.box !== b.id) { ta.dataset.box = b.id; ta.value = b.note || ''; ta.dataset.dirty = ''; }
@@ -2273,6 +2345,7 @@ function syncAndroidPending() {
 /* ================= events ================= */
 $('#pendSort').addEventListener('click', sortPending);
 $('#curFinish').addEventListener('click', finishCurrent);
+$('#barFinish').addEventListener('click', finishCurrent);   // Patch 0.1: same Finish, in thumb reach
 $('#pendClear').addEventListener('click', () => { $('#pendConfirm').hidden = false; });
 $('#pendClearNo').addEventListener('click', () => { $('#pendConfirm').hidden = true; });
 $('#pendClearYes').addEventListener('click', async () => {
