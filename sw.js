@@ -1,6 +1,6 @@
 // Offline shell: the app opens instantly even with weak signal. Network first for the page so
 // updates arrive on the next open; cached copy when offline.
-const CACHE = 'intake-test-v39main-5';   // Patch 0.1 look + speed fixes
+const CACHE = 'intake-test-v39main-6';   // Patch 0.1 look + speed fixes + slip as label
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
