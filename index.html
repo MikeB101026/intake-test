@@ -433,6 +433,7 @@ body.hasopen{overflow:hidden}
     <label class="check"><input type="checkbox" id="setAskPieces"> Ask for the piece count on each new box</label>
     <div class="muted">In the Android app, NEXT BOX in its camera can’t ask: those boxes are 1 piece (change Pieces on the card).</div>
     <div class="muted" id="storeInfo"></div>
+    <div class="muted" id="speedInfo"></div>
     <button class="btn danger" id="purgeBtn" type="button">Delete photos of boxes already in the sheet (older than 7 days)</button>
   </div>
 </div>
@@ -950,10 +951,35 @@ async function claude(o) {
   const images = await Promise.all((o.images || []).map(x => toApiB64(x.blob, x.max)));
   const body = { prompt: o.prompt, images, effort: o.effort || 'low', careful: !!o.careful, fast: !!o.fast };
   if (o.system) { if (v >= 2) body.system = o.system; else body.prompt = o.system + '\n\n' + o.prompt; }   // old backend: rules inline
-  const j = await api('claude', body);
+  const t0 = Date.now(), j = await api('claude', body);
+  speedLog({ k: o.fast ? 'sort' : 'read', ms: Date.now() - t0, api: j.t && j.t.api, fast: j.fast });
   return parseJson(j.text);
 }
-function warmCache() { backendV().then(v => { if (v >= 2) api('warm', { system: SYS }).catch(() => {}); }); }
+/* Speed fixes (12 DEC 2026, TEST): the rules cache lasts an hour once the backend says so (its warm answer carries
+   ttl: 3600), so the app warms it every 30 minutes instead of every 4; an older backend keeps the 4-minute warm. */
+let lastWarm = 0;
+function warmCache() { backendV().then(v => { if (v >= 2) { lastWarm = Date.now(); api('warm', { system: SYS }).then(j => { if (j && j.ttl) S.cacheTtl = j.ttl; }, () => {}); } }); }
+function warmDue() { return Date.now() - lastWarm >= ((S.cacheTtl || 300) >= 3600 ? 1800000 : 240000); }
+/* Speed readout (12 DEC 2026, TEST): this phone's last reads and photo saves, as the phone timed them (whole trip) and
+   as the backend did (Claude's own part, fast mode used or not). Kept on this phone only; shown in Settings. */
+function speedLog(e) {
+  try { const a = JSON.parse(ls.get('speedLog') || '[]'); a.push(Object.assign({ at: Date.now() }, e)); ls.set('speedLog', JSON.stringify(a.slice(-30))); } catch (x) {}
+}
+function speedText() {
+  let a = []; try { a = JSON.parse(ls.get('speedLog') || '[]'); } catch (x) {}
+  const sec = ms => (ms / 1000).toFixed(1) + ' s', avg = xs => xs.reduce((p, c) => p + c, 0) / xs.length;
+  const reads = a.filter(e => e.k === 'read').slice(-10), sorts = a.filter(e => e.k === 'sort').slice(-10), pics = a.filter(e => e.k === 'photos').slice(-10);
+  if (!reads.length && !pics.length) return 'Speed: no reads on this phone yet.';
+  const out = [];
+  if (reads.length) {
+    const api = reads.filter(e => e.api > 0), used = reads.filter(e => e.fast === 'used').length, fell = reads.filter(e => e.fast === 'fell').length;
+    out.push(`Last ${reads.length} read${reads.length === 1 ? '' : 's'}: ${sec(avg(reads.map(e => e.ms)))} on average${api.length ? `, Claude's part ${sec(avg(api.map(e => e.api)))}` : ''}.`);
+    out.push(reads.some(e => e.fast) ? `Fast mode used on ${used} of ${reads.length}${fell ? `, fell back on ${fell}` : ''}${reads.some(e => e.fast === 'off') ? ' (switched off for an hour after a refusal)' : ''}.` : 'Fast mode: not reported.');
+  }
+  if (sorts.length) out.push(`Photo sort: ${sec(avg(sorts.map(e => e.ms)))} on average.`);
+  if (pics.length) out.push(`Photo saves: ${sec(avg(pics.map(e => e.ms)))} on average for ${Math.round(avg(pics.map(e => e.n)))} photos${pics.some(e => e.drive > 0) ? ` (Drive upload ${sec(avg(pics.filter(e => e.drive > 0).map(e => e.drive)))})` : ''}.`);
+  return out.join(' ');
+}
 
 /* No barcode scanning (operator's choice, 08 OCT 2026): Claude sorts and reads every photo. */
 
@@ -1042,7 +1068,7 @@ async function openCamera(targetBoxId) {
   $('#camBox').textContent = targetBoxId ? `BOX #${S.boxes.get(targetBoxId)?.seq || ''}` : 'BOX 1';
   $('#newBoxBtn').hidden = !!targetBoxId;
   const msg = $('#camMsg'); msg.hidden = false; msg.textContent = 'Starting camera…';
-  warmCache(); clearInterval(CAM.warmT); CAM.warmT = setInterval(warmCache, 240000);   // rules cache ready before the first box
+  warmCache(); clearInterval(CAM.warmT); CAM.warmT = setInterval(() => { if (!document.hidden && warmDue()) warmCache(); }, 30000);   // rules cache ready before the first box
   try {
     CAM.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
     const v = $('#video'); v.srcObject = CAM.stream; await v.play();
@@ -1926,7 +1952,8 @@ async function linkPhotos(b) {
       const lab = p.kind === 'label', label = lab ? `LABEL ${++nl}` : `INSIDE ${++ni}`;
       return toApiB64(p.blob, lab ? SIZE.label : SIZE.inside).then(b64 => ({ label, name: `${b.day} box ${b.seq} ${caps(b.row.customer).slice(0, 30)} ${label}.jpg`, b64 }));
     }));
-    await api('photos', { row: b.sheetRow, expectTracking: b.row.tracking, photos });
+    const t0 = Date.now(), pj = await api('photos', { row: b.sheetRow, expectTracking: b.row.tracking, photos });
+    speedLog({ k: 'photos', ms: Date.now() - t0, n: photos.length, drive: pj && pj.t && pj.t.drive });
     await patchBox(b.id, x => { x.photosLinked = true; delete x.linkError; });
     for (const p of ph) { B64.delete(p.blob); CROPS.delete(p.blob); }      // free the phone's memory once a box is done
   } finally { S.linking = null; }
@@ -2068,6 +2095,7 @@ function keepWarm() { warmPing(); setTimeout(keepWarm, KEEP_WARM_TICK); }
 setTimeout(keepWarm, KEEP_WARM_TICK);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) warmPing(); });   // back on screen: at once (if 4 minutes)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncDay(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && CAM.stream && warmDue()) warmCache(); });   // camera open again after a while
 /* "Print label" opens this: + / − picks how many, then Print. */
 /* "Print 1/N…" on the card opens it numbered, with the count selected so the total can be typed straight away. */
 function openPrintPrompt(b, numbered) {
@@ -2573,7 +2601,7 @@ function openSettings() {
   $('#linkedOk').hidden = !S.cfg.token; $('#linkNew').hidden = !!S.cfg.token;   // connected: no "Link this device" to trip over
   $('#setSharp').checked = S.sharp; $('#setAutoSort').checked = S.autoSort;
   $('#setAutoSend').checked = S.autoSend; $('#setHigh').checked = S.alwaysHigh; $('#setAutoPrint').checked = S.autoPrint; $('#setTotals').checked = !S.noTotals; apShow();
-  $('#settings').hidden = false; storageInfo();
+  $('#settings').hidden = false; storageInfo(); $('#speedInfo').textContent = speedText();
 }
 async function storageInfo() {
   try { const e = await navigator.storage.estimate(); $('#storeInfo').textContent = `Photos on this phone: ${S.photos.size} · ${Math.round((e.usage || 0) / 1048576)} MB used`; } catch (e) {}
